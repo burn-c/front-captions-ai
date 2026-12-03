@@ -20,6 +20,7 @@ Da imagem à legenda — e da legenda à voz, em segundos.
 
 <p align="center">
   <a href="#-sobre">Sobre</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <a href="#-ecossistema-caption-ai">Ecossistema</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
   <a href="#-funcionalidades">Funcionalidades</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
   <a href="#-como-funciona">Como funciona</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
   <a href="#-como-executar">Como executar</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
@@ -41,6 +42,28 @@ Você cola a URL de uma imagem, e a aplicação executa o pipeline completo:
 4. Reproduz o áudio automaticamente no player.
 
 A ideia é ser um playground completo de IA multimodal no front-end: **sem proxy, a imagem nunca sai do seu navegador** — apenas o texto da legenda é enviado aos serviços auxiliares de tradução e TTS. Se o proxy opcional de imagem (`VITE_IMAGE_PROXY_URL`) estiver configurado, a URL da imagem também passa por ele.
+
+## 🌐 Ecossistema Caption AI
+
+O projeto completo é dividido em três repositórios independentes:
+
+| Repositório | Responsabilidade | Porta | Stack |
+|---|---|---|---|
+| [`front-captions-ai`](https://github.com/burn-c/front-captions-ai) **· este repositório** | Interface web e legenda da imagem (image-to-text no navegador) | `5173` | React · TypeScript · Vite · Transformers.js |
+| [`server-captions-ai`](https://github.com/burn-c/server-captions-ai) | Tradução EN → PT-BR | `3001` | Node.js · Express · Transformers.js |
+| [`server-audio-captions-ai`](https://github.com/burn-c/server-audio-captions-ai) | Text-to-speech (narração) | `5001` | Python · Flask · Bark |
+
+```text
+front-captions-ai (:5173)  ──texto EN──▶  server-captions-ai (:3001)
+        ▲                                          │
+        │                                   texto PT-BR
+        │                                          ▼
+        └──────── WAV ◀──  server-audio-captions-ai (:5001)
+```
+
+> Cada repositório roda sozinho, mas o fluxo completo (imagem → legenda → tradução →
+> áudio) precisa dos três serviços no ar. Veja
+> [Rodando o ecossistema completo](#rodando-o-ecossistema-completo-3-serviços).
 
 ## 🧭 Portas do ecossistema
 
@@ -102,15 +125,74 @@ O modelo é carregado de forma **lazy** e fica em cache na classe `ImageCaptione
 
 - [Node.js](https://nodejs.org/) **20.19+** (ou 22.12+)
 - [pnpm](https://pnpm.io/) (recomendado — o projeto usa `pnpm-lock.yaml`)
-- Os dois serviços auxiliares rodando (veja [Backends necessários](#-backends-necessários))
+- Para o fluxo completo: os dois serviços auxiliares rodando (veja [Rodando o ecossistema completo](#rodando-o-ecossistema-completo-3-serviços))
 
-### Passo a passo
+### Rodando o ecossistema completo (3 serviços)
+
+O jeito mais simples é clonar os três repositórios lado a lado:
+
+```bash
+mkdir captions-ai && cd captions-ai
+git clone https://github.com/burn-c/front-captions-ai.git
+git clone https://github.com/burn-c/server-captions-ai.git
+git clone https://github.com/burn-c/server-audio-captions-ai.git
+```
+
+Depois, em **três terminais separados**:
+
+#### 1) Tradução — `server-captions-ai` (`:3001`)
+
+```bash
+cd server-captions-ai
+pnpm install
+cp .env.example .env
+pnpm dev
+```
+
+#### 2) Áudio — `server-audio-captions-ai` (`:5001`)
+
+```bash
+cd server-audio-captions-ai
+uv sync
+cp .env.example .env
+uv run server-audio-captions-ai
+```
+
+#### 3) Front-end — `front-captions-ai` (`:5173`, este repositório)
+
+```bash
+cd front-captions-ai
+pnpm install
+cp .env.example .env
+pnpm dev
+```
+
+Abra [http://localhost:5173](http://localhost:5173), cole a URL de uma imagem e clique em **Generate**.
+
+#### Verificação rápida
+
+```bash
+# Backends no ar?
+curl -s http://localhost:3001/health
+curl -s http://localhost:5001/health
+
+# Tradução respondendo?
+curl -s -X POST http://localhost:3001/translate \
+  -H "Content-Type: application/json" \
+  -d '{"text":"a cat sitting on a couch"}'
+```
+
+> Os backends baixam os pesos dos modelos na primeira chamada (tradução ~450 MB,
+> áudio ~2 GB) e depois ficam em cache. Os dois também podem subir via Docker com
+> `docker compose up --build` dentro de cada pasta.
+
+### Rodando apenas este serviço
 
 1. Clone o repositório:
 
 ```bash
-git clone https://github.com/burn-c/captions-ai.git
-cd captions-ai/front-captions-ai
+git clone https://github.com/burn-c/front-captions-ai.git
+cd front-captions-ai
 ```
 
 2. Instale as dependências:

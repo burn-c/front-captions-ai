@@ -1,184 +1,351 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
+/* ============================================================
+   Caption AI — Dark theme
+   Inspirado em temas como Tokyo Night / GitHub Dark / Dracula
+   ============================================================ */
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+:root {
+  /* Paleta base */
+  --app-bg: #0b0e14;
+  --app-bg-soft: #10141d;
+  --app-surface: #141a26;
+  --app-surface-2: #1a2130;
+  --app-border: #263044;
+  --app-border-soft: #1e2635;
+
+  /* Texto */
+  --app-text: #c7d2e5;
+  --app-text-strong: #eef3ff;
+  --app-text-muted: #8a94ab;
+
+  /* Accent (combina com o roxo do template) */
+  --app-accent: #a78bfa;
+  --app-accent-2: #6366f1;
+  --app-accent-soft: rgba(167, 139, 250, 0.12);
+  --app-accent-border: rgba(167, 139, 250, 0.4);
+  --app-cyan: #22d3ee;
+
+  --app-radius: 14px;
+  --app-radius-sm: 10px;
+  --app-shadow:
+    0 20px 50px -20px rgba(0, 0, 0, 0.75),
+    0 8px 20px -12px rgba(0, 0, 0, 0.6);
+  --app-glow: 0 0 0 1px rgba(167, 139, 250, 0.35),
+    0 0 28px -6px rgba(167, 139, 250, 0.45);
+
+  /* Sobrescreve as variáveis do template */
+  --text: var(--app-text);
+  --text-h: var(--app-text-strong);
+  --bg: var(--app-bg);
+  --border: var(--app-border);
+  --accent: var(--app-accent);
+
+  color-scheme: dark;
 }
 
-.hero {
-  position: relative;
+/* ---------- Fundo e layout ---------- */
 
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
+html,
+body {
+  min-height: 100%;
 }
 
-#center {
+body {
+  background:
+    radial-gradient(
+      900px 500px at 15% -10%,
+      rgba(99, 102, 241, 0.18),
+      transparent 60%
+    ),
+    radial-gradient(
+      800px 480px at 100% 0%,
+      rgba(34, 211, 238, 0.1),
+      transparent 55%
+    ),
+    radial-gradient(
+      700px 500px at 50% 120%,
+      rgba(167, 139, 250, 0.08),
+      transparent 60%
+    ),
+    var(--app-bg);
+  background-attachment: fixed;
+  color: var(--app-text);
+}
+
+#root {
+  width: 960px;
+  border-inline: 1px solid var(--app-border-soft);
+  padding: 0 clamp(20px, 5vw, 56px) 64px;
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  align-items: center;
+  gap: 28px;
 }
 
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
+/* ---------- Título ---------- */
 
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+h1 {
+  margin: clamp(32px, 7vw, 64px) 0 8px;
+  font-size: clamp(32px, 6vw, 54px);
+  font-weight: 700;
+  letter-spacing: -1.6px;
+  line-height: 1.05;
+  background: linear-gradient(
+    100deg,
+    #ffffff 10%,
+    var(--app-accent) 45%,
+    var(--app-cyan) 90%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 30px rgba(99, 102, 241, 0.25));
 }
 
-#docs {
-  border-right: 1px solid var(--border);
+/* ---------- Formulário de URL ---------- */
 
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
-}
-
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
-  position: relative;
+.url-form {
   width: 100%;
+  max-width: 720px;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px;
+  background: linear-gradient(
+    180deg,
+    rgba(26, 33, 48, 0.9),
+    rgba(20, 26, 38, 0.9)
+  );
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  backdrop-filter: blur(10px);
+}
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
+.url-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--app-text-strong);
+  background: var(--app-bg-soft);
+  border: 1px solid var(--app-border-soft);
+  border-radius: var(--app-radius-sm);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.url-form input::placeholder {
+  color: var(--app-text-muted);
+}
+
+.url-form input:hover {
+  border-color: var(--app-border);
+}
+
+.url-form input:focus {
+  background: var(--app-surface);
+  border-color: var(--app-accent-border);
+  box-shadow: var(--app-glow);
+}
+
+.url-form input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.url-form button {
+  padding: 14px 26px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: #0b0e14;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: var(--app-radius-sm);
+  background: linear-gradient(135deg, var(--app-accent), var(--app-cyan));
+  box-shadow: 0 10px 24px -12px rgba(99, 102, 241, 0.9);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.url-form button:hover {
+  filter: brightness(1.08) saturate(1.05);
+  box-shadow: 0 14px 30px -10px rgba(99, 102, 241, 1);
+  transform: translateY(-1px);
+}
+
+.url-form button:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.url-form button:focus-visible {
+  outline: none;
+  box-shadow: var(--app-glow), 0 10px 24px -12px rgba(99, 102, 241, 0.9);
+}
+
+.url-form button:disabled {
+  cursor: not-allowed;
+  filter: none;
+  opacity: 0.6;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- Mensagem de erro ---------- */
+
+.error-message {
+  width: 100%;
+  max-width: 720px;
+  margin: -12px 0 0;
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-left: 3px solid #ef4444;
+  border-radius: var(--app-radius-sm);
+}
+
+/* ---------- Resultado ---------- */
+
+.captioned-image {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px;
+  background: linear-gradient(
+    180deg,
+    rgba(26, 33, 48, 0.72),
+    rgba(16, 20, 29, 0.72)
+  );
+  border: 1px solid var(--app-border);
+  border-radius: 20px;
+  box-shadow: var(--app-shadow);
+}
+
+.captioned-image img {
+  display: block;
+  max-width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: var(--app-radius);
+  border: 1px solid var(--app-border);
+  background: var(--app-bg-soft);
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.9);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.captioned-image img:hover {
+  transform: scale(1.015);
+  box-shadow: 0 24px 50px -24px rgba(99, 102, 241, 0.55);
+}
+
+/* Estado vazio (sem imagem) */
+.image-placeholder {
+  width: 100%;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  color: var(--app-text-muted);
+  text-align: center;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(24, 30, 44, 0.6),
+      rgba(16, 20, 29, 0.6)
+    );
+  border: 1px dashed var(--app-border);
+  border-radius: var(--app-radius);
+}
+
+.image-placeholder span {
+  font-size: 40px;
+  line-height: 1;
+  filter: grayscale(0.3);
+  opacity: 0.85;
+}
+
+.image-placeholder p {
+  max-width: 340px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Legendas (EN e PT-BR) */
+.captioned-image .caption {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--app-text);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border-soft);
+  border-left: 3px solid var(--app-accent);
+  border-radius: var(--app-radius-sm);
+  word-break: break-word;
+}
+
+.captioned-image .caption-ptbr {
+  color: var(--app-text-strong);
+  border-left-color: var(--app-cyan);
+  background: linear-gradient(
+    90deg,
+    rgba(34, 211, 238, 0.06),
+    var(--app-surface) 40%
+  );
+}
+
+/* Player de áudio */
+.captioned-image audio {
+  width: 100%;
+  margin-top: 4px;
+  border-radius: var(--app-radius-sm);
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
+}
+
+/* ---------- Responsivo ---------- */
+
+@media (max-width: 640px) {
+  #root {
+    padding-bottom: 40px;
+    gap: 20px;
   }
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
+  .url-form {
+    flex-direction: column;
+    padding: 12px;
   }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
+
+  .url-form button {
+    width: 100%;
+  }
+
+  .captioned-image {
+    padding: 16px;
+  }
+}
+
+/* ---------- Acessibilidade ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }

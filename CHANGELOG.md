@@ -7,6 +7,12 @@ e este projeto segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/
 
 ## [Unreleased]
 
+### Alterado
+
+- Endpoints padrão de tradução e TTS passam para `3001` e `5001`, alinhados
+  com as novas portas dos servidores e sem conflito com a porta `5000`
+  (AirPlay no macOS).
+
 ## [0.1.0] - 2026-12-02
 
 Primeira versão funcional do front-end do Caption AI.

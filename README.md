@@ -42,6 +42,18 @@ Você cola a URL de uma imagem, e a aplicação executa o pipeline completo:
 
 A ideia é ser um playground completo de IA multimodal no front-end: **sem proxy, a imagem nunca sai do seu navegador** — apenas o texto da legenda é enviado aos serviços auxiliares de tradução e TTS. Se o proxy opcional de imagem (`VITE_IMAGE_PROXY_URL`) estiver configurado, a URL da imagem também passa por ele.
 
+## 🧭 Portas do ecossistema
+
+Os três projetos usam portas fixas para não conflitarem entre si:
+
+| Projeto | Porta padrão |
+|---|---|
+| `front-captions-ai` (este) | `5173` |
+| `server-captions-ai` (tradução) | `3001` |
+| `server-audio-captions-ai` (TTS) | `5001` |
+
+> A porta `5000` é evitada de propósito: no macOS ela é ocupada pelo **AirPlay Receiver**.
+
 ## 🔥 Funcionalidades
 
 - 🖼️ **Legenda automática** - Descreve o conteúdo da imagem em inglês
@@ -66,17 +78,17 @@ URL da imagem
                │ "a cat sitting on a couch"
                ▼
 ┌─────────────────────────────┐
-│ POST localhost:3000/translate│
+│ POST localhost:3001/translate│
 └──────────────┬──────────────┘
                │ "um gato sentado em um sofá"
                ▼
 ┌─────────────────────────────┐
-│ POST 127.0.0.1:5000/          │
+│ POST 127.0.0.1:5001/          │
 │      text_to_audio            │
 └──────────────┬──────────────┘
                │ { url: "/audio/xyz.wav" }
                ▼
-     http://localhost:5000 + url
+     http://localhost:5001 + url
                │
                ▼
          🎧 <audio> player
@@ -131,9 +143,9 @@ Ajuste o `.env` criado no passo 3 conforme necessário:
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `VITE_TRANSLATE_URL` | `http://localhost:3000/translate` | Endpoint de tradução EN → PT-BR |
-| `VITE_TTS_URL` | `http://127.0.0.1:5000/text_to_audio` | Endpoint de text-to-speech |
-| `VITE_AUDIO_BASE_URL` | `http://localhost:5000` | Base para montar a URL final do áudio |
+| `VITE_TRANSLATE_URL` | `http://localhost:3001/translate` | Endpoint de tradução EN → PT-BR |
+| `VITE_TTS_URL` | `http://127.0.0.1:5001/text_to_audio` | Endpoint de text-to-speech |
+| `VITE_AUDIO_BASE_URL` | `http://localhost:5001` | Base para montar a URL final do áudio |
 | `VITE_IMAGE_PROXY_URL` | _(vazio)_ | Opcional: proxy de imagem com CORS. Use `{url}` como placeholder (ex.: `http://localhost:8000/image-proxy?url={url}`) |
 
 Sem `VITE_IMAGE_PROXY_URL`, imagens de sites que não enviam `Access-Control-Allow-Origin` não podem ser processadas (o Transformers.js baixa a imagem via `fetch`). Com o proxy configurado, a aplicação tenta a URL original e, se falhar, repete a requisição pelo proxy.
@@ -153,12 +165,12 @@ O áudio retornado é servido em `$VITE_AUDIO_BASE_URL` + `url`.
 
 ```bash
 # Tradução
-curl -X POST http://localhost:3000/translate \
+curl -X POST http://localhost:3001/translate \
   -H "Content-Type: application/json" \
   -d '{"text":"a cat sitting on a couch"}'
 
 # Text-to-speech
-curl -X POST http://127.0.0.1:5000/text_to_audio \
+curl -X POST http://127.0.0.1:5001/text_to_audio \
   -H "Content-Type: application/json" \
   -d '{"text":"um gato sentado em um sofá"}'
 ```

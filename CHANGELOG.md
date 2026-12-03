@@ -7,6 +7,8 @@ e este projeto segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-02
+
 Primeira versão funcional do front-end do Caption AI.
 
 ### Adicionado

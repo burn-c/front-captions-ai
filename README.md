@@ -1,75 +1,208 @@
-# React + TypeScript + Vite
+<h1 align="center">🎬 Caption AI</h1>
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<h3 align="center">
+Da imagem à legenda — e da legenda à voz, em segundos.
+</h3>
+<h5 align="center">
+  Feito com React | TypeScript | Vite | Transformers.js
+</h5>
 
-Currently, two official plugins are available:
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=0b0e14">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white">
+  <img alt="Transformers.js" src="https://img.shields.io/badge/Transformers.js-4-FFD21E?logo=huggingface&logoColor=0b0e14">
+  <a href="https://www.linkedin.com/in/carlosoliveiradev/">
+    <img alt="Made by Carlos Oliveira" src="https://img.shields.io/badge/made%20by-carlos%20oliveira-10B981">
+  </a>
+</p>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+<p align="center">
+  <a href="#-sobre">Sobre</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <a href="#-funcionalidades">Funcionalidades</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <a href="#-como-funciona">Como funciona</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <a href="#-como-executar">Como executar</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <a href="#-tecnologias">Tecnologias</a>
+</p>
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 💡 Sobre
 
-## Expanding the ESLint configuration
+**Caption AI** é uma aplicação web que transforma qualquer imagem em uma legenda — em inglês e em português — e ainda narra o resultado em áudio.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Você cola a URL de uma imagem, e a aplicação executa o pipeline completo:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+1. Gera uma legenda descritiva usando um modelo de **image-to-text** rodando **direto no navegador**;
+2. Traduz a legenda para **PT-BR** com um serviço de tradução;
+3. Converte o texto traduzido em **áudio** com um serviço de text-to-speech;
+4. Reproduz o áudio automaticamente no player.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+A ideia é ser um playground completo de IA multimodal no front-end: **a imagem nunca sai do seu navegador**, apenas o texto da legenda é enviado aos serviços auxiliares de tradução e TTS.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 🔥 Funcionalidades
 
+- 🖼️ **Legenda automática** - Descreve o conteúdo da imagem em inglês
+- 🌐 **Tradução PT-BR** - Legenda traduzida para português
+- 🔊 **Narração em áudio** - Text-to-speech com player integrado
+- ⚡ **IA no navegador** - Modelo executado via Transformers.js (WASM), sem backend de visão
+- ⏳ **Feedback de progresso** - Estados de "Gerando legenda..." e "Traduzindo legenda..."
+- 🛟 **Tratamento de erros** - Mensagens claras para falhas de CORS, serviços offline e respostas inválidas
+- 🎨 **UI dark** - Tema escuro com acentos roxo/ciano e layout responsivo
+- ♿ **Acessibilidade** - Respeita `prefers-reduced-motion` e usa `alt` nas imagens
+
+## 🧠 Como funciona
+
+```text
+URL da imagem
+      │
+      ▼
+┌─────────────────────────────┐
+│ Transformers.js (no browser)│  pipeline("image-to-text")
+│ Xenova/vit-gpt2-... (q8)    │
+└──────────────┬──────────────┘
+               │ "a cat sitting on a couch"
+               ▼
+┌─────────────────────────────┐
+│ POST localhost:3000/translate│
+└──────────────┬──────────────┘
+               │ "um gato sentado em um sofá"
+               ▼
+┌─────────────────────────────┐
+│ POST 127.0.0.1:5000/          │
+│      text_to_audio            │
+└──────────────┬──────────────┘
+               │ { url: "/audio/xyz.wav" }
+               ▼
+     http://localhost:5000 + url
+               │
+               ▼
+         🎧 <audio> player
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+O modelo é carregado de forma **lazy** e fica em cache na classe `ImageCaptioner`: a primeira geração baixa os pesos (uma única vez), as próximas são instantâneas.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 🚀 Como executar
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Pré-requisitos
 
+- [Node.js](https://nodejs.org/) **20.19+** (ou 22.12+)
+- [pnpm](https://pnpm.io/) (recomendado — o projeto usa `pnpm-lock.yaml`)
+- Os dois serviços auxiliares rodando (veja [Backends necessários](#-backends-necessários))
+
+### Passo a passo
+
+1. Clone o repositório:
+
+```bash
+git clone https://github.com/burn-c/captions-ai.git
+cd captions-ai/front-captions-ai
 ```
+
+2. Instale as dependências:
+
+```bash
+pnpm install
+```
+
+3. Suba os backends de tradução e TTS (veja a seção abaixo).
+
+4. Execute o servidor de desenvolvimento:
+
+```bash
+pnpm dev
+```
+
+5. Abra [http://localhost:5173](http://localhost:5173) no navegador, cole a URL de uma imagem e clique em **Generate**.
+
+> Na primeira execução, o download do modelo pode levar alguns segundos. Ele fica em cache para as próximas.
+
+## ⚙️ Variáveis de ambiente
+
+Copie o arquivo de exemplo e ajuste se necessário:
+
+```bash
+cp .env.example .env
+```
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `VITE_TRANSLATE_URL` | `http://localhost:3000/translate` | Endpoint de tradução EN → PT-BR |
+| `VITE_TTS_URL` | `http://127.0.0.1:5000/text_to_audio` | Endpoint de text-to-speech |
+| `VITE_AUDIO_BASE_URL` | `http://localhost:5000` | Base para montar a URL final do áudio |
+| `VITE_IMAGE_PROXY_URL` | _(vazio)_ | Opcional: proxy de imagem com CORS. Use `{url}` como placeholder (ex.: `http://localhost:8000/image-proxy?url={url}`) |
+
+Sem `VITE_IMAGE_PROXY_URL`, imagens de sites que não enviam `Access-Control-Allow-Origin` não podem ser processadas (o Transformers.js baixa a imagem via `fetch`). Com o proxy configurado, a aplicação tenta a URL original e, se falhar, repete a requisição pelo proxy.
+
+## 🔌 Backends necessários
+
+O front-end não implementa tradução nem TTS: ele consome dois serviços HTTP locais.
+
+| Serviço | Endpoint padrão | Corpo da requisição | Resposta esperada |
+|---|---|---|---|
+| Tradução | `POST $VITE_TRANSLATE_URL` | `{ "text": "a cat..." }` | `[{ "translation_text": "um gato..." }]` |
+| Text-to-speech | `POST $VITE_TTS_URL` | `{ "text": "um gato..." }` | `[{ "url": "/audio/xyz.wav" }]` |
+
+O áudio retornado é servido em `$VITE_AUDIO_BASE_URL` + `url`.
+
+### Exemplos
+
+```bash
+# Tradução
+curl -X POST http://localhost:3000/translate \
+  -H "Content-Type: application/json" \
+  -d '{"text":"a cat sitting on a couch"}'
+
+# Text-to-speech
+curl -X POST http://127.0.0.1:5000/text_to_audio \
+  -H "Content-Type: application/json" \
+  -d '{"text":"um gato sentado em um sofá"}'
+```
+
+> ⚠️ Os serviços precisam liberar **CORS** para `http://localhost:5173`.
+
+## 🛠 Tecnologias
+
+- [React 19](https://react.dev/)
+- [TypeScript](https://www.typescriptlang.org/)
+- [Vite](https://vite.dev/)
+- [Transformers.js](https://huggingface.co/docs/transformers.js) (`Xenova/vit-gpt2-image-captioning`, quantizado `q8`)
+- [ESLint](https://eslint.org/)
+- CSS puro com variáveis de tema (sem framework de estilos)
+
+## 📁 Estrutura do projeto
+
+```text
+src/
+├── App.tsx                 # Tela principal e orquestração do fluxo
+├── App.css                 # Tema dark e estilos da aplicação
+├── index.css               # Reset/estilos globais do template
+├── main.tsx                # Bootstrap do React
+└── models/
+    ├── ImageCaptioner.ts   # Pipeline image-to-text (singleton lazy)
+    └── api.ts              # Chamadas aos backends de tradução e TTS
+public/
+└── favicon.svg
+```
+
+## 📜 Scripts
+
+| Comando | Descrição |
+|---|---|
+| `pnpm dev` | Inicia o servidor de desenvolvimento |
+| `pnpm build` | Type-check (`tsc -b`) + build de produção |
+| `pnpm preview` | Serve o build de produção localmente |
+| `pnpm lint` | Executa o ESLint |
+
+## ⚠️ Observações e limitações
+
+- **CORS**: a imagem precisa ser acessível pelo navegador (o modelo a baixa no client). URLs que bloqueiam CORS não funcionam sem um proxy configurado em `VITE_IMAGE_PROXY_URL`.
+- **Autoplay**: alguns navegadores podem bloquear a reprodução automática do áudio mesmo após o clique.
+- **Modelo local**: o download inicial dos pesos é feito via Hugging Face e pode demorar em conexões lentas.
+- **Desempenho**: a inferência roda em WASM/CPU. WebGPU pode ser habilitado para acelerar em dispositivos compatíveis.
+
+---
+
+**Nota:** este projeto é um playground de IA multimodal no front-end. O fluxo completo depende dos serviços locais de tradução e text-to-speech descritos acima.
+
+Made with 🔥 by Carlos Oliveira (BurN) - [My linkedin!](https://www.linkedin.com/in/carlosoliveiradev/)

@@ -12,6 +12,7 @@ Da imagem à legenda — e da legenda à voz, em segundos.
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white">
   <img alt="Transformers.js" src="https://img.shields.io/badge/Transformers.js-4-FFD21E?logo=huggingface&logoColor=0b0e14">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-10B981">
   <a href="https://www.linkedin.com/in/carlosoliveiradev/">
     <img alt="Made by Carlos Oliveira" src="https://img.shields.io/badge/made%20by-carlos%20oliveira-10B981">
   </a>
@@ -22,7 +23,8 @@ Da imagem à legenda — e da legenda à voz, em segundos.
   <a href="#-funcionalidades">Funcionalidades</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
   <a href="#-como-funciona">Como funciona</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
   <a href="#-como-executar">Como executar</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-  <a href="#-tecnologias">Tecnologias</a>
+  <a href="#-tecnologias">Tecnologias</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <a href="#-changelog">Changelog</a>
 </p>
 
 ---
@@ -38,7 +40,7 @@ Você cola a URL de uma imagem, e a aplicação executa o pipeline completo:
 3. Converte o texto traduzido em **áudio** com um serviço de text-to-speech;
 4. Reproduz o áudio automaticamente no player.
 
-A ideia é ser um playground completo de IA multimodal no front-end: **a imagem nunca sai do seu navegador**, apenas o texto da legenda é enviado aos serviços auxiliares de tradução e TTS.
+A ideia é ser um playground completo de IA multimodal no front-end: **sem proxy, a imagem nunca sai do seu navegador** — apenas o texto da legenda é enviado aos serviços auxiliares de tradução e TTS. Se o proxy opcional de imagem (`VITE_IMAGE_PROXY_URL`) estiver configurado, a URL da imagem também passa por ele.
 
 ## 🔥 Funcionalidades
 
@@ -105,25 +107,27 @@ cd captions-ai/front-captions-ai
 pnpm install
 ```
 
-3. Suba os backends de tradução e TTS (veja a seção abaixo).
+3. Copie o arquivo de exemplo de variáveis de ambiente:
 
-4. Execute o servidor de desenvolvimento:
+```bash
+cp .env.example .env
+```
+
+4. Suba os backends de tradução e TTS (veja a seção abaixo).
+
+5. Execute o servidor de desenvolvimento:
 
 ```bash
 pnpm dev
 ```
 
-5. Abra [http://localhost:5173](http://localhost:5173) no navegador, cole a URL de uma imagem e clique em **Generate**.
+6. Abra [http://localhost:5173](http://localhost:5173) no navegador, cole a URL de uma imagem e clique em **Generate**.
 
 > Na primeira execução, o download do modelo pode levar alguns segundos. Ele fica em cache para as próximas.
 
 ## ⚙️ Variáveis de ambiente
 
-Copie o arquivo de exemplo e ajuste se necessário:
-
-```bash
-cp .env.example .env
-```
+Ajuste o `.env` criado no passo 3 conforme necessário:
 
 | Variável | Padrão | Descrição |
 |---|---|---|
@@ -159,7 +163,7 @@ curl -X POST http://127.0.0.1:5000/text_to_audio \
   -d '{"text":"um gato sentado em um sofá"}'
 ```
 
-> ⚠️ Os serviços precisam liberar **CORS** para `http://localhost:5173`.
+> ⚠️ Os serviços precisam liberar **CORS** para a origem do front-end (ex.: `http://localhost:5173`).
 
 ## 🛠 Tecnologias
 
@@ -173,17 +177,24 @@ curl -X POST http://127.0.0.1:5000/text_to_audio \
 ## 📁 Estrutura do projeto
 
 ```text
-src/
-├── App.tsx                 # Tela principal e orquestração do fluxo
-├── App.css                 # Tema dark e estilos da aplicação
-├── index.css               # Reset/estilos globais do template
-├── main.tsx                # Bootstrap do React
-└── models/
-    ├── ImageCaptioner.ts   # Pipeline image-to-text (singleton lazy)
-    └── api.ts              # Chamadas aos backends de tradução e TTS
-public/
-└── favicon.svg
+.
+├── .env.example
+├── CHANGELOG.md
+├── public/
+│   └── favicon.svg
+└── src/
+    ├── App.tsx                 # Tela principal e orquestração do fluxo
+    ├── App.css                 # Tema dark e estilos da aplicação
+    ├── config.ts               # Endpoints e resolução de URLs via env
+    ├── index.css               # Reset/estilos globais do template
+    ├── main.tsx                # Bootstrap do React
+    ├── vite-env.d.ts           # Tipagem das variáveis VITE_*
+    └── models/
+        ├── ImageCaptioner.ts   # Pipeline image-to-text (singleton lazy)
+        └── api.ts              # Chamadas aos backends de tradução e TTS
 ```
+
+> O `.env` é local e ignorado pelo Git; o `.env.example` é o modelo versionado.
 
 ## 📜 Scripts
 
@@ -193,6 +204,10 @@ public/
 | `pnpm build` | Type-check (`tsc -b`) + build de produção |
 | `pnpm preview` | Serve o build de produção localmente |
 | `pnpm lint` | Executa o ESLint |
+
+## 📝 Changelog
+
+O histórico de mudanças está documentado em [CHANGELOG.md](./CHANGELOG.md). A versão atual é **0.1.0**.
 
 ## ⚠️ Observações e limitações
 

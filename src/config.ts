@@ -1,13 +1,13 @@
 const env = import.meta.env;
 
 export const TRANSLATE_URL =
-  env.VITE_TRANSLATE_URL?.trim() || "http://localhost:3000/translate";
+  env.VITE_TRANSLATE_URL?.trim() || "http://localhost:3001/translate";
 
 export const TTS_URL =
-  env.VITE_TTS_URL?.trim() || "http://127.0.0.1:5000/text_to_audio";
+  env.VITE_TTS_URL?.trim() || "http://127.0.0.1:5001/text_to_audio";
 
 export const AUDIO_BASE_URL =
-  env.VITE_AUDIO_BASE_URL?.trim() || "http://localhost:5000";
+  env.VITE_AUDIO_BASE_URL?.trim() || "http://localhost:5001";
 
 const IMAGE_PROXY_URL = env.VITE_IMAGE_PROXY_URL?.trim() || "";
 
